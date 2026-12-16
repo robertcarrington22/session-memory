@@ -1,6 +1,6 @@
 {
   "name": "session-memory",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Remembers a project's decisions and flags the ones that need another look when the facts change. Lets different agents and models pass work to each other.",
   "author": { "name": "Robert Carrington" },
   "keywords": ["memory", "decisions", "mcp", "obsidian"],

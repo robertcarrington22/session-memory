@@ -1,11 +1,32 @@
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
 from decisions import DecisionMemory
+from messages import AgentMemory
 from project import link, setting, workspace_for
+
+
+class Reminder(unittest.TestCase):
+    def test_lists_assumptions_but_not_evidence_or_messages(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as root:
+            store = AgentMemory("pilot", "alex", root)
+            def run():
+                return subprocess.run([sys.executable, str(Path(__file__).with_name("hook.py")), "--workspace", "pilot",
+                                       "--reader", "alex", "--root", root], capture_output=True, check=True).stdout.decode("utf-8")
+            self.assertNotIn("Assumes", run())
+            for i in range(22):
+                store.record_decision(f"d-{i}", "Café \u2212 plan", "Use Postgres", "notes", ["Everyone knows\u00a0it \u65e5\u672c"])
+            store.check_evidence("e", "memo", "quokka evidence", "2026-05-08")
+            store.send("opus", "codex", "quokka message")
+            text = run()
+            self.assertIn("Everyone knows it \u65e5\u672c", text)
+            self.assertIn("and 2 more", text)
+            self.assertIn("codex (1)", text)
+            self.assertNotIn("quokka", text)
 
 
 class Workspaces(unittest.TestCase):
