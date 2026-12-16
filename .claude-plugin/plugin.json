@@ -1,0 +1,21 @@
+{
+  "name": "session-memory",
+  "version": "0.1.0",
+  "description": "Remembers a project's decisions and flags the ones that need another look when the facts change.",
+  "author": { "name": "Robert Carrington" },
+  "keywords": ["memory", "decisions", "mcp", "obsidian"],
+  "userConfig": {
+    "python": {
+      "type": "string",
+      "title": "Python command",
+      "description": "Python 3.11 or newer with this plugin's requirements installed. Often python3 on a Mac.",
+      "default": "python"
+    },
+    "vault": {
+      "type": "directory",
+      "title": "Obsidian vault (optional)",
+      "description": "Keep decisions in sync with notes in this vault. Leave empty to skip.",
+      "default": ""
+    }
+  }
+}

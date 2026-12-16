@@ -1,0 +1,12 @@
+{
+  "name": "session-memory",
+  "description": "Session Memory, a decision-review memory for coding assistants.",
+  "owner": { "name": "Robert Carrington" },
+  "plugins": [
+    {
+      "name": "session-memory",
+      "source": "./",
+      "description": "Remembers a project's decisions and flags the ones that need another look when the facts change."
+    }
+  ]
+}

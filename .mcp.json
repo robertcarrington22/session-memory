@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "decisions": {
+      "command": "${user_config.python}",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server.py"],
+      "env": {
+        "SESSION_MEMORY_PROJECT": "${CLAUDE_PROJECT_DIR}",
+        "SESSION_MEMORY_VAULT": "${user_config.vault}"
+      }
+    }
+  }
+}
