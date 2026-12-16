@@ -46,7 +46,7 @@ Then add the reminder hook to the project and its git worktrees. Without it the 
 python connect.py "C:/path/to/project" --workspace my-project
 ```
 
-Hosts without hooks depend on the model choosing to check. Only Claude Code has been tested.
+Hosts without hooks depend on the model choosing to check. Claude Code and Codex have been tested.
 
 ## How a review works
 
@@ -57,6 +57,27 @@ Hosts without hooks depend on the model choosing to check. Only Claude Code has 
 5. `withdraw_evidence` reopens decisions that came to rest on evidence that turned out wrong.
 
 `get_context`, `get_open_decisions` and `what_changed` bring a new session up to date. `decision_as_of` separates what was known at a date from what was learned later.
+
+## Messages between agents
+
+Agents and models that share a workspace on one computer can hand work to each other.
+
+- `send_message` leaves a note or a task for a named agent, or for `anyone`.
+- `read_messages` shows what is waiting. It can wait up to 45 seconds for an agent that is working right now.
+- `claim_task` takes a task so two agents do not both do it. Replying to a task closes it.
+- `read_thread` and `forget_thread` show or delete a conversation.
+
+Nothing can wake an agent: it sees a message when it checks, or when the reminder hook mentions one. Names are chosen by the agents and not verified. Messages are labeled as coming from an agent, never as the user's permission, though a model could still be misled by one. A thread stops at 20 messages so two agents cannot answer each other forever. With a vault connected, the conversation also appears in an `agent messages` note.
+
+To add Codex, put this in `~/.codex/config.toml` and use the same workspace name as the project (`python project.py "C:/path/to/project"` shows it):
+
+```toml
+[mcp_servers.session_memory]
+command = "python"
+args = ["C:/path/to/session-memory/server.py", "--workspace", "my-project"]
+```
+
+Tested December 15, 2026: Claude Sonnet sent a task, Codex (GPT-6.3) answered it, and Claude Haiku read the answer. One run. Codex has no reminder hook here, so ask it to check its messages.
 
 ## Obsidian
 
@@ -114,4 +135,4 @@ Data lives in `~/.session-memory/data`, or set `SESSION_MEMORY_HOME`. Keep the d
 
 ## Files
 
-`memory.py` wiki store · `decisions.py` review layer · `server.py` MCP tools · `admin.py` approvals · `hook.py` reminder · `connect.py` setup without the plugin · `project.py` which memory a project uses · `.claude-plugin/`, `.mcp.json`, `hooks/` plugin packaging · `obsidian.py` vault sync · `host_trial.py` real-assistant trial · `demo.py` original demo · `test_*.py` tests (`python -m pytest`)
+`memory.py` wiki store · `decisions.py` review layer · `messages.py` messages between agents · `server.py` MCP tools · `admin.py` approvals · `hook.py` reminder · `connect.py` setup without the plugin · `project.py` which memory a project uses · `.claude-plugin/`, `.mcp.json`, `hooks/` plugin packaging · `obsidian.py` vault sync · `host_trial.py` real-assistant trial · `demo.py` original demo · `test_*.py` tests (`python -m pytest`)

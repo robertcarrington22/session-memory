@@ -2,7 +2,7 @@
 import argparse
 import json
 
-from decisions import DecisionMemory
+from messages import AgentMemory
 from memory import account
 
 if __name__ == "__main__":
@@ -17,7 +17,7 @@ if __name__ == "__main__":
     page.add_argument("slug")
     page.add_argument("revision", type=int)
     args = parser.parse_args()
-    store = DecisionMemory(args.workspace, account(), args.root)
+    store = AgentMemory(args.workspace, account(), args.root)
     try:
         if args.command == "list":
             out = store.proposals()

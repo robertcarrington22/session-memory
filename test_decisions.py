@@ -11,7 +11,7 @@ from unittest import mock
 from mcp import Client, StdioServerParameters
 
 import memory
-from decisions import DecisionMemory
+from messages import AgentMemory
 
 HERE = Path(__file__).resolve().parent
 
@@ -24,7 +24,7 @@ class Base(unittest.TestCase):
         self.b = self.open("jamie")
 
     def open(self, reader):
-        return DecisionMemory("pilot", reader, self.root.name)
+        return AgentMemory("pilot", reader, self.root.name)
 
     def at(self, stamp):
         return mock.patch.object(memory, "now", lambda: stamp)

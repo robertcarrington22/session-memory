@@ -12,13 +12,13 @@ def main():
     parser.add_argument("--root")
     parser.add_argument("--vault")
     args = parser.parse_args()
-    from decisions import DecisionMemory
     from memory import account
+    from messages import AgentMemory
     from project import setting, workspace_for
     workspace = args.workspace or workspace_for(root=args.root, create=False)
     if not workspace:
         return
-    store = DecisionMemory(workspace, args.reader or account(), args.root)
+    store = AgentMemory(workspace, args.reader or account(), args.root)
     vault = args.vault or setting("VAULT")
     if vault:  # pick up edits made in Obsidian since the last message
         try:
@@ -37,7 +37,11 @@ def main():
               f"{len(state['unfinished_checks'])} unfinished evidence checks). If this message states a new fact that "
               "could change a past decision, call check_evidence and finish record_verdicts as part of this reply, "
               "even if the user asked for something else.")
-    print("If neither applies to this message, ignore this note.")
+    waiting = store.waiting()
+    if waiting:
+        print("Messages from other agents are waiting for: " + ", ".join(f"{k} ({v})" for k, v in sorted(waiting.items())) +
+              ". If one of those is you, call read_messages.")
+    print("If none of this applies to this message, ignore this note.")
 
 
 if __name__ == "__main__":

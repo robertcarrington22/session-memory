@@ -17,7 +17,7 @@ from pathlib import Path
 import yaml
 
 import memory
-from decisions import DecisionMemory
+from messages import AgentMemory
 
 MARK = "session_memory"
 MINE = "My notes"
@@ -289,6 +289,20 @@ class Vault:
         self._write(index, self._front({MARK: store.workspace}) + "Rebuilt on every sync. Edit the linked notes, not this page.\n" +
                     "".join(f"\n## {name} ({len(keys)})\n" + "".join(map(row, keys)) for name, keys in groups if keys))
 
+        log = self.base / f"{self.name} agent messages.md"
+        messages = store._messages(db)[-200:]
+        if messages:
+            text = self._front({MARK: store.workspace}) + "What your agents told each other. Rebuilt on every sync, newest first.\n"
+            for m in reversed(messages):
+                state = "" if m["kind"] == "note" else ", done" if m["done_at"] else \
+                    f", claimed by {m['claimed_by']}" if m["claimed_by"] else ", open"
+                text += (f"\n**{m['sender']} to {m['recipient']}** ({m['kind']}{state}, {m['at'][:16].replace('T', ' ')} UTC"
+                         + (f", reply to #{m['reply_to']}" if m["reply_to"] else "") + f") #{m['id']}\n> {flat(m['body'])}\n")
+                text += "".join(f"> {self._link(paths[p])}\n" for p in m["pages"] if p in paths)
+            self._write(log, text)
+        elif log.exists() and (parse(log.read_text(encoding="utf-8"))[0] or {}).get(MARK) == store.workspace:
+            log.unlink()
+
 
 if __name__ == "__main__":
     from memory import account
@@ -299,7 +313,7 @@ if __name__ == "__main__":
     parser.add_argument("--root")
     args = parser.parse_args()
     try:
-        done = Vault(DecisionMemory(args.workspace, account(), args.root), args.vault, args.folder).sync(settle=0)
+        done = Vault(AgentMemory(args.workspace, account(), args.root), args.vault, args.folder).sync(settle=0)
     except ValueError as error:
         raise SystemExit(f"Not done: {error}")
     print(json.dumps(done, indent=2, ensure_ascii=True))

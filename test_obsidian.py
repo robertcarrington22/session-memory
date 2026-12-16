@@ -123,8 +123,8 @@ class Sync(Base):
     def test_wrong_database_does_not_delete_notes(self):
         self.decide(self.a, "scaffold")
         self.sync()
-        from decisions import DecisionMemory
-        empty = DecisionMemory("pilot", "alex", Path(self.root.name) / "elsewhere")
+        from messages import AgentMemory
+        empty = AgentMemory("pilot", "alex", Path(self.root.name) / "elsewhere")
         with self.assertRaises(ValueError):
             self.sync(empty)
         self.assertTrue(self.note("scaffold").exists())
