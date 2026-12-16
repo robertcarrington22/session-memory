@@ -25,6 +25,13 @@ class Sync(Base):
     def page(self, slug="scaffold"):
         return self.a.read("me:" + slug)
 
+    def test_project_with_nothing_saved_adds_no_folder(self):
+        self.assertEqual(self.sync()["written"], 0)
+        self.assertFalse((self.vault / "Pilot").exists())
+        self.decide(self.a, "scaffold")
+        self.sync()
+        self.assertTrue(self.note("scaffold").exists())
+
     def test_round_trip_is_stable(self):
         self.decide(self.a, "scaffold", "# Use React: \"always\" — no 'maybe' é", next_step="- ship")
         self.a.save("platform", "Platform", "React", "release 7")

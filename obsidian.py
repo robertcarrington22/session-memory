@@ -213,6 +213,8 @@ class Vault:
         store = self.store
         pages, latest = store._pages(db), store._latest(db)
         evidence = {f"evidence:{e['id']}": e for e in store._visible_evidence(db)}
+        if not (pages or evidence or self.base.exists() or store._messages(db)):
+            return  # nothing saved yet, so a project that was only opened adds no folder
         seq = db.execute("SELECT seq FROM sqlite_sequence WHERE name='history'").fetchone()
         newest = max([0] + [n[1]["revision"] for n in notes.values() if isinstance(n[1].get("revision"), int)])
         if newest > (seq[0] if seq else 0):
